@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compte à rebours ❤</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #120008;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ---- Coeurs flottants ---- */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .h {
+      position: absolute;
+      bottom: -60px;
+      font-style: normal;
+      user-select: none;
+      animation: rise linear forwards;
+      opacity: 0;
+    }
+
+    @keyframes rise {
+      0%   { transform: translateY(0)       rotate(0deg)   scale(1);    opacity: 0;   }
+      8%   { opacity: 1; }
+      50%  { transform: translateY(-50vh)   rotate(180deg) scale(1.1);  opacity: 0.7; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-108vh)  rotate(340deg) scale(0.8);  opacity: 0;   }
+    }
+
+    /* ---- Lueur rosée en fond ---- */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 80%, rgba(180,20,80,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 50% 10%, rgba(220,50,100,0.12) 0%, transparent 60%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ---- Contenu principal ---- */
+    .wrapper {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* Coeur central animé */
+    .pulse-heart {
+      font-size: 3.5rem;
+      animation: heartbeat 1.6s ease-in-out infinite;
+      line-height: 1;
+      margin-bottom: 1.8rem;
+      filter: drop-shadow(0 0 18px rgba(255, 80, 120, 0.7));
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1);    }
+      15%      { transform: scale(1.22); }
+      30%      { transform: scale(1);    }
+      45%      { transform: scale(1.12); }
+      60%      { transform: scale(1);    }
+    }
+
+    /* Titre */
+    .title {
+      color: #ffb3cc;
+      font-size: clamp(0.85rem, 2.5vw, 1.05rem);
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+    .subtitle {
+      color: #ff6699;
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
+      letter-spacing: 0.12em;
+      margin-bottom: 2.8rem;
+      font-style: italic;
+    }
+
+    /* Compteur */
+    .countdown {
+      display: flex;
+      align-items: flex-start;
+      gap: clamp(0.8rem, 2.5vw, 1.8rem);
+    }
+
+    .unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .num {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: clamp(3.2rem, 9vw, 5.5rem);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      min-width: 2ch;
+      text-align: center;
+      text-shadow:
+        0 0 20px rgba(255, 90, 140, 0.9),
+        0 0 50px rgba(255, 60, 110, 0.4);
+      transition: transform 0.15s ease;
+    }
+    .num.tick {
+      transform: scale(1.06);
+    }
+
+    .lbl {
+      font-size: clamp(0.6rem, 1.8vw, 0.75rem);
+      color: #ff6699;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-family: Georgia, serif;
+    }
+
+    /* Séparateur */
+    .sep {
+      font-size: clamp(2.5rem, 7vw, 4.2rem);
+      color: #cc4477;
+      line-height: 1;
+      margin-top: 0.15rem;
+      animation: blink 1s step-end infinite;
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.15; }
+    }
+
+    /* Message bas */
+    .msg {
+      color: #ffb3cc;
+      font-size: clamp(0.85rem, 2vw, 1rem);
+      margin-top: 2.6rem;
+      font-style: italic;
+      opacity: 0.85;
+      letter-spacing: 0.05em;
+      animation: fadeMsg 3s ease-in-out infinite alternate;
+    }
+    @keyframes fadeMsg {
+      from { opacity: 0.6; }
+      to   { opacity: 1;   }
+    }
+
+    /* Petits coeurs décoratifs autour du compteur */
+    .deco-hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .deco {
+      position: absolute;
+      font-size: 1.1rem;
+      opacity: 0.25;
+      animation: spin 12s linear infinite;
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg); }
+      to   { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hearts-bg" id="bg"></div>
+
+<div class="wrapper">
+  <div class="pulse-heart" aria-hidden="true">❤️</div>
+  <p class="title">Plus que</p>
+  <p class="subtitle">jusqu'au mardi 26 mai à 7h30</p>
+
+  <div class="countdown" role="timer" aria-live="off">
+    <div class="unit">
+      <div class="num" id="d">00</div>
+      <div class="lbl">jours</div>
+    </div>
+    <div class="sep" aria-hidden="true">:</div>
+    <div class="unit">
+      <div class="num" id="h">00</div>
+      <div class="lbl">heures</div>
+    </div>
+    <div class="sep" aria-hidden="true">:</div>
+    <div class="unit">
+      <div class="num" id="m">00</div>
+      <div class="lbl">minutes</div>
+    </div>
+    <div class="sep" aria-hidden="true">:</div>
+    <div class="unit">
+      <div class="num" id="s">00</div>
+      <div class="lbl">secondes</div>
+    </div>
+  </div>
+
+  <p class="msg" id="msg">❤ Je pense à toi ❤</p>
+</div>
+
+<script>
+  /* Cible : 26 mai 2026 à 7h30 heure de Paris (CEST = UTC+2)
+     Équivalent UTC : 26 mai 2026 à 05h30 */
+  const TARGET = new Date('2026-05-26T05:30:00Z');
+
+  const $d  = document.getElementById('d');
+  const $h  = document.getElementById('h');
+  const $m  = document.getElementById('m');
+  const $s  = document.getElementById('s');
+  const $msg = document.getElementById('msg');
+
+  const messages = [
+    '❤ Je pense à toi ❤',
+    '💕 Encore un peu de patience 💕',
+    '💗 Chaque seconde qui passe... 💗',
+    '❤ Tu me manques ❤',
+    '💖 Bientôt... 💖',
+  ];
+  let msgIdx = 0;
+  setInterval(() => {
+    msgIdx = (msgIdx + 1) % messages.length;
+    $msg.textContent = messages[msgIdx];
+  }, 5000);
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function tick(el, val) {
+    const str = pad(val);
+    if (el.textContent !== str) {
+      el.textContent = str;
+      el.classList.remove('tick');
+      void el.offsetWidth;
+      el.classList.add('tick');
+      setTimeout(() => el.classList.remove('tick'), 150);
+    }
+  }
+
+  function update() {
+    const diff = TARGET - Date.now();
+    if (diff <= 0) {
+      [$d,$h,$m,$s].forEach(e => e.textContent = '00');
+      $msg.textContent = '💕 C\'est le moment ! 💕';
+      return;
+    }
+    const days    = Math.floor(diff / 86400000);
+    const hours   = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000)  / 60000);
+    const seconds = Math.floor((diff % 60000)    / 1000);
+    tick($d, days);
+    tick($h, hours);
+    tick($m, minutes);
+    tick($s, seconds);
+  }
+
+  update();
+  setInterval(update, 1000);
+
+  /* ---- Coeurs flottants ---- */
+  const HEARTS  = ['❤','♥','💕','💗','💖','💝','💓','💞'];
+  const COLORS  = ['#ff4d8a','#ff80aa','#ff1a5e','#ff99bb','#e60050','#ff66a3','#ffb3cc','#cc0044'];
+  const bg      = document.getElementById('bg');
+
+  function spawnHeart() {
+    const el   = document.createElement('span');
+    el.className = 'h';
+    const size = Math.random() * 22 + 10;
+    el.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+    el.style.cssText = `
+      left: ${Math.random() * 100}vw;
+      font-size: ${size}px;
+      color: ${COLORS[Math.floor(Math.random() * COLORS.length)]};
+      animation-duration: ${Math.random() * 9 + 7}s;
+      animation-delay: ${Math.random() * 2}s;
+    `;
+    bg.appendChild(el);
+    setTimeout(() => el.remove(), 14000);
+  }
+
+  /* Burst initial */
+  for (let i = 0; i < 18; i++) setTimeout(spawnHeart, i * 200);
+  setInterval(spawnHeart, 500);
+</script>
+</body>
+</html>
